@@ -60,7 +60,7 @@ class Collecteur_Permanence {
     return $condition;
   }
   
-  public static function premiere_permanence_extension_calendrier(): Permanence {
+  public static function premiere_permanence_extension_calendrier(): ?Permanence {
     $premiere = null;
     if (self::calendrier_est_vide() || self::derniere_permanence_est_avant_cette_semaine()) {
       $premiere = null;
@@ -73,7 +73,7 @@ class Collecteur_Permanence {
   }
   
   public static function derniere_permanence_extension_calendrier(Permanence $premiere,
-                                                                  int $nb_semaines): Permanence {
+                                                                  int $nb_semaines): ?Permanence {
     //$nb_semaines = self::effectif_equipe_permanence();
     $j = $premiere->jour();
     $duree_extention = new DateInterval('P' . $nb_semaines * 7 . 'D');

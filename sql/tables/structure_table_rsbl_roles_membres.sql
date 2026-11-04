@@ -2,6 +2,7 @@
 -- roles joues par un membre dans une composante
 -- Association ternaire role - Membre - Composante
 -- creation : 15-oct-2026 pchevaillier@gmail.com
+-- revision : 25-oct-2026 pchevaillier@gmail.com + cle primaire
 -- --------------------------------------------------------
 
 --
@@ -22,6 +23,7 @@ CREATE TABLE `rsbl_roles_membres` (
 --
 
 ALTER TABLE `rsbl_roles_membres`
+  ADD PRIMARY KEY `rang_membre_role` (`code_composante`,`code_membre`,`code_role`, `rang`),
   ADD UNIQUE KEY `role_membre_composante` (`code_composante`,`code_membre`,`code_role`) USING BTREE;
 
 -- --------------------------------------------------------

@@ -137,7 +137,7 @@ require_once 'php/metier/personne.php';
       return $status;
       }
     
-    static function recherche_derniere(): ?Permanence {
+      static function recherche_derniere(): ?Permanence {
       $permanence_trouvee = null;
       $requete = "SELECT annee, semaine, code_membre FROM " . self::source() . " ORDER by annee DESC, semaine DESC LIMIT 1";
       $bdd = Base_Donnees::acces();
@@ -215,6 +215,7 @@ require_once 'php/metier/personne.php';
     
       $code_sql = "DELETE FROM " .  self::source() . " WHERE ((annee = :annee1 AND semaine >= :semaine) OR annee > :annee2)";
       $requete= $bdd->prepare($code_sql);
+      
       $requete->bindParam(':annee1', $annee, PDO::PARAM_INT);
       $requete->bindParam(':annee2', $annee, PDO::PARAM_INT);
       $requete->bindParam(':semaine', $semaine, PDO::PARAM_INT);

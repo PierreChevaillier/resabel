@@ -217,6 +217,7 @@ class Enregistrement_Entite_Organisationnelle {
   }
   
   static function supprimer_personne(int $code_composante,
+                                     int $code_role, 
                                      int $code_membre): bool {
     $fait = false;
     try {
@@ -224,6 +225,7 @@ class Enregistrement_Entite_Organisationnelle {
       $source = Base_Donnees::$prefix_table . "roles_membres";
       $code_sql = "DELETE fROM " . $source
         . " WHERE code_composante = " . $code_composante
+        . " AND code_role = " . $code_role
         . " AND code_membre = " . $code_membre;
       $n = $bdd->exec($code_sql);
       $fait = ($n === 1);
@@ -246,7 +248,7 @@ class Enregistrement_Entite_Organisationnelle {
         . " AND rang > " . $rang;
       $n = $bdd->exec($code_sql);
       //print("decaler : n = " . $n . PHP_EOL);
-      $fait = true;
+      $fait = ($n > 0); //xtrue;
     } catch (PDOException $e) {
       Base_Donnees::sortir_sur_exception($source, $e);
     }

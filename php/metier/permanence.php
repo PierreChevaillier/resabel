@@ -24,6 +24,7 @@
  * revision : 28-dec-2019 pchevaillier@gmail.com impact refonte Calendrier
  * revision : 09-oct-2024 pchevaillier@gmail.com typage
  * revision : 15-fev-2025 pchevaillier@gmail.com + prochaine()
+ * revision : 04-nov-2026 pchevaillier@gmail.com + nombre_semaines_depuis()
  * ----------------------------------------------------------------------------
  * commentaires :
  * -
@@ -51,11 +52,9 @@ class Permanence {
   
   private $semaine = 0;
   public function semaine(): int { return $this->semaine; }
-  //public function def_semaine($valeur) { $this->semaine = $valeur; }
   
   private $annee = 0;
   public function annee(): int { return $this->annee; }
-  //public function def_annee($valeur) { $this->annee = $valeur; }
   
   public function code_responsable(): int { return $this->responsable->code(); }
   
@@ -92,6 +91,36 @@ class Permanence {
   public function jour_texte(): string {
     return $this->jour()->date_texte();
   }
+
+  public function nombre_semaines_depuis(Permanence $permanence): int {
+    $a1 = $permanence->annee();
+    $a2 = $this->annee();
+    if ($a1 == $a2) {
+        $n = $this->semaine() - $permanence->semaine();
+    } else {
+      $n = 0;
+      for ($a = $a1; $a <= $a2; $a++) {
+        if ($a == $a2) {
+          $n = $n + $this->semaine();
+        } else {
+          $dernier_jour = new Instant($a . '-12-31 23:59:00');
+          $num_semaine_dernier_jour = $dernier_jour->numero_semaine();
+          if ($num_semaine_dernier_jour == 1) {
+            $dernier_jour = new Instant($a . '-12-24 23:59:00');
+            $num_semaine_dernier_jour = $dernier_jour->numero_semaine();
+          }
+          if ($a == $a1) {
+            $n = $n + $num_semaine_dernier_jour - $permanence->semaine();
+          } else {
+            $n = $n + $num_semaine_dernier_jour;
+          } 
+        }
+      }
+    }
+    $n = $n + 1; // on compte la semaine de la permanence de depart
+    return $n;
+  }
+
 }
 
 // ============================================================================
