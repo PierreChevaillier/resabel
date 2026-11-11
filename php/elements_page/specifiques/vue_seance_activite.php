@@ -90,8 +90,7 @@
       $this->session_interactive = ($this->session_club || $this->session_admin || ($this->action == 'ie'));
       if ($this->action == 'l') $this->session_interactive = false; // TODO: pour voir...
       if (!$this->session_interactive && $this->session_pers) {
-        $permanence = null;
-        Permanence::cette_semaine($permanence);
+        $permanence = Permanence::cette_semaine();
         $enregistrement_permanence = new Enregistrement_Permanence();
         $enregistrement_permanence->def_permanence($permanence);
         $utilisateur_de_permanence = false;

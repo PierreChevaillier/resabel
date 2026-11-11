@@ -41,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 // --- Acces a la base de donnees dediee au test
 include_once './base_donnees.php';
 
+require_once './table_permanences.php';
+
 // --- Classes de l'application
 set_include_path('./../../../');
 
@@ -55,50 +57,94 @@ require_once('php/collecteur/collecteur_permanence.php');
  */
 final class Collecteur_PermanenceTest extends TestCase {
   
-  private static ?PDO $bdd = null;
+  private Table_Permanences $table_permanences;
 
-  public static function setUpBeforeClass(): void {
-    print("Connection to the database" . PHP_EOL);
-    self::$bdd = Base_Donnees::acces();
-    self::creer_donnees();
-    self::generer_donnees_test();
+   /**
+   * Prepares the environment before running a test.
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->table_permanences = new Table_Permanences('permanences');
+    $this->table_permanences->connecter_base();
+    $this->table_permanences->vider_table();
   }
 
-  public static function tearDownAfterClass(): void {
-    print("Delete connection handler" . PHP_EOL);
-    self::$bdd = null;
+  /**
+   * Cleans up the environment after running a test.
+   */
+  protected function tearDown(): void {
+    $this->table_permanences->deconnecter_base();
+    parent::tearDown();
   }
-  
-  private static function creer_donnees(): void {}
-  
-  private static function generer_donnees_test(): void {}
-  
+
+  /**
+   * Unit tests.
+   */
+
   public function testCalendrierEstVide(): void {
+
+  // --- cas ou le calendrier est vide
+    $vide = Collecteur_Permanence::calendrier_est_vide();
+    $this->assertTrue($vide);
+
+    // --- cas ou le calendrier n'est pas vide
+    $this->table_permanences->creer_donnees();
     $vide = Collecteur_Permanence::calendrier_est_vide();
     $this->assertFalse($vide);
   }
   
   public function testDernierePermanenceAvantCetteSemaine(): void {
+
+    // --- cas ou le calendrier est vide
     $avant = Collecteur_Permanence::derniere_permanence_est_avant_cette_semaine();
     $this->assertTrue($avant);
+
+    // --- cas ou la derniere permanence est dans le passe
+    $this->table_permanences->creer_donnees();
+    $avant = Collecteur_Permanence::derniere_permanence_est_avant_cette_semaine();
+    $this->assertTrue($avant);
+
+    // --- cas ou la derniere permanence est dans le futur
+    $this->table_permanences->vider_table();
+    $this->table_permanences->creer_donnees_apres_cette_semaine();    
+    $avant = Collecteur_Permanence::derniere_permanence_est_avant_cette_semaine();
+    $this->assertFalse($avant);
+
   }
   
   public function testPremierePermanenceExtensionCalendrier(): void {
-    $perm = Collecteur_Permanence::premiere_permanence_extension_calendrier();
-    $cette_semaine = null;
-    Permanence::cette_semaine($cette_semaine);
-    $this->assertTrue($perm->egale($cette_semaine));
+    $cette_semaine = Permanence::cette_semaine();
+
+    // --- cas ou le calendrier est vide
+    $premiere = Collecteur_Permanence::premiere_permanence_extension_calendrier();
+    $this->assertTrue($premiere->egale($cette_semaine));
+
+    // --- cas ou la derniere permanence est dans le passe
+    $this->table_permanences->creer_donnees();
+    $premiere = Collecteur_Permanence::premiere_permanence_extension_calendrier();
+    $this->assertTrue($premiere->egale($cette_semaine));
+
+    // --- cas ou la derniere permanence est dans le futur
+    $this->table_permanences->vider_table();
+    $this->table_permanences->creer_donnees_apres_cette_semaine();
+    $derniere = Enregistrement_Permanence::rechercher_derniere();
+    $perm = $derniere->prochaine();
+    $premiere = Collecteur_Permanence::premiere_permanence_extension_calendrier();
+    $this->assertTrue($premiere->egale($perm));
+
   }
   
   public function testDernierePermanenceExtensionCalendrier(): void {
     $premiere = Collecteur_Permanence::premiere_permanence_extension_calendrier();
     $nb_semaines = 0;
     $derniere = Collecteur_Permanence::derniere_permanence_extension_calendrier($premiere, $nb_semaines);
-    print("Extension du " . $premiere->jour_texte() . " au " . $derniere->jour_texte() . PHP_EOL);
+    $this->assertTrue($derniere->egale($premiere));
+    //print("Extension du " . $premiere->jour_texte() . " au " . $derniere->jour_texte() . PHP_EOL);
     
     $nb_semaines = 3;
     $derniere = Collecteur_Permanence::derniere_permanence_extension_calendrier($premiere, $nb_semaines);
-    print("Extension du " . $premiere->jour_texte() . " au " . $derniere->jour_texte() . PHP_EOL);
+    $this->assertEquals($nb_semaines, $derniere->nombre_semaines_depuis($premiere) - 1);
+    //print("Extension du " . $premiere->jour_texte() . " au " . $derniere->jour_texte() . PHP_EOL);
   }
   
   public function testDatesExtensionCalendrier(): void {

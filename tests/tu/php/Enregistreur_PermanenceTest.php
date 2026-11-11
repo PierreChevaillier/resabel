@@ -41,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 // --- Acces a la base de donnees dediee au test
 include_once './base_donnees.php';
 
+require_once './table_permanences.php';
+
 // --- Classes de l'application
 set_include_path('./../../../');
 
@@ -58,54 +60,64 @@ require_once('php/bdd/enregistrement_permanence.php');
  */
 final class Enregistreur_PermanenceTest extends TestCase {
   
-  private static ?PDO $bdd = null;
+  private Table_Permanences $table_permanences;
 
-  public static function setUpBeforeClass(): void {
-    print("Connection to the database" . PHP_EOL);
-    self::$bdd = Base_Donnees::acces();
-    self::creer_donnees();
-    self::generer_donnees_test();
+   /**
+   * Prepares the environment before running a test.
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    $this->table_permanences = new Table_Permanences('permanences');
+    $this->table_permanences->connecter_base();
+    $this->table_permanences->vider_table();
   }
 
-  public static function tearDownAfterClass(): void {
-    print("Delete connection handler" . PHP_EOL);
-    self::$bdd = null;
+  /**
+   * Cleans up the environment after running a test.
+   */
+  protected function tearDown(): void {
+    $this->table_permanences->deconnecter_base();
+    parent::tearDown();
   }
-  
-  private static function creer_donnees(): void {}
-  
-  private static function generer_donnees_test(): void {}
-  
+
   public function testExtensionCalendrierPermanencesPourEquipe(): void {
-    $codes_membres = [101,102, 103];
-    $erreur = Enregistreur_Permanence::etend_calendrier($codes_membres); // methode sous test
-    $this->assertEquals(0, $erreur);
+
+    $codes_membres = [];
+    $ok = Enregistreur_Permanence::etendre_calendrier($codes_membres); // methode sous test
+    $this->assertEquals(0, $ok);
+
+    $codes_membres = [101, 102, 103];
+    $ok = Enregistreur_Permanence::etendre_calendrier($codes_membres); // methode sous test
+    $this->assertEquals(1, $ok);
   }
   
   public function testTroncatureCalendrierPermanencesPourEquipe(): void {
-    
-    // a partir d'une annee dans le futur, donc rien a tronquer
-    $annee = 2099;
+
+    $taille_equipe = count($this->table_permanences->codes_membre);
+
+    // -- A partir d'une annee dans le futur, donc rien a tronquer
+    $annee = 2999;
     $semaine = 1;
-    $n = Enregistreur_Permanence::tronque_calendrier($semaine, $annee); // methode sous test
-    $ok = ($n == 0);
-    $this->assertFalse($ok);
+    $status = Enregistreur_Permanence::tronquer_calendrier($semaine, $annee); // methode sous test
+    $this->assertEquals(1, $status);
     
-    // a partir d'une permanence dans le passe
-    $annee = 2026;
-    $semaine = 3;
-    $n = Enregistreur_Permanence::tronque_calendrier($semaine, $annee); // methode sous test
-    $ok = ($n > 0);
-    $this->assertTrue($ok);
+    // -- A partir d'une permanence dans le passe
+    $this->table_permanences->reinitialiser_table();
+    $annee = $this->table_permanences->annee;
+    $semaine = $taille_equipe;
+    $status = Enregistreur_Permanence::tronquer_calendrier($semaine, $annee); // methode sous test
+    $this->assertEquals(1, $status);
   }
   
   public function testModificationResponsablePermanence(): void {
     
+    $this->table_permanences->creer_donnees();
+
     // arguments avec valeur non valide
     $annee = 0;
     $semaine = 0;
     $code_nouveau_responsable = 0;
-    $fait = Enregistreur_Permanence::change_responsable($semaine,
+    $fait = Enregistreur_Permanence::changer_responsable($semaine,
                                                        $annee,
                                                        $code_nouveau_responsable);
     $this->assertFalse($fait);
@@ -114,39 +126,37 @@ final class Enregistreur_PermanenceTest extends TestCase {
     $annee = 2099;
     $semaine = 1;
     $code_nouveau_responsable = 101;
-    $fait = Enregistreur_Permanence::change_responsable($semaine,
+    $fait = Enregistreur_Permanence::changer_responsable($semaine,
                                                        $annee,
                                                        $code_nouveau_responsable);
     $this->assertFalse($fait);
 
     // Enregistrement existant et arguments avec valeur correcte
-    $perm = Enregistrement_Permanence::recherche_derniere();
+    $perm = Enregistrement_Permanence::rechercher_derniere();
     $annee = $perm->annee();
     $semaine = $perm->semaine();
-    $code_ancien_responsable = $perm->code_responsable(); // pour ensuite effacer l'effet de bord du test
     $code_nouveau_responsable = $code_ancien_responsable + 1;
 
-    $fait = Enregistreur_Permanence::change_responsable($semaine,
+    $fait = Enregistreur_Permanence::changer_responsable($semaine,
                                                        $annee,
                                                        $code_nouveau_responsable);
     $this->assertTrue($fait);
-    $perm = Enregistrement_Permanence::recherche_derniere();
+    $perm = Enregistrement_Permanence::rechercher_derniere();
     $this->assertEquals($code_nouveau_responsable, $perm->code_responsable());
     
-    // Suppression effet de bord du test (si test ok)
-    $fait = Enregistreur_Permanence::change_responsable($perm->semaine(),
-                                                       $perm->annee(),
-                                                       $code_ancien_responsable);
   }
 
   public function testPermutationResponsablesEntreDeuxPermanences(): void {
     
-    // arguments avec valeurs valides
-    $annee_1 = 0;
-    $semaine_1 = 0;
-    $annee_2 = 2024;
-    $semaine_2 = 2;
-    $fait = Enregistreur_Permanence::permute_responsable($semaine_1,
+    $taille_equipe = count($this->table_permanences->codes_membre);
+    $this->table_permanences->creer_donnees();
+
+    // arguments avec valeurs invalides
+    $annee_1 = 0; // invalide
+    $semaine_1 = 0; // invalide
+    $annee_2 = $this->table_permanences->annee;
+    $semaine_2 = $taille_equipe - 1;
+    $fait = Enregistreur_Permanence::permuter_responsable($semaine_1,
                                                        $annee_1,
                                                        $semaine_2,
                                                        $annee_2);
@@ -155,11 +165,11 @@ final class Enregistreur_PermanenceTest extends TestCase {
     // Deuxieme perm inexistante
     $annee_1 = 2099;
     $semaine_1 = 1;
-    $annee_2 = 2024;
-    $semaine_2 = 2;
+    $annee_2 = $this->table_permanences->annee;
+    $semaine_2 = $taille_equipe - 1;
     $code_resp2_avant = Enregistrement_Permanence::lire_code_responsable($semaine_2, $annee_2);
     
-    $fait = Enregistreur_Permanence::permute_responsable($semaine_1,
+    $fait = Enregistreur_Permanence::permuter_responsable($semaine_1,
                                                        $annee_1,
                                                        $semaine_2,
                                                        $annee_2);
@@ -168,13 +178,13 @@ final class Enregistreur_PermanenceTest extends TestCase {
     $this->assertEquals($code_resp2_avant, $code_resp2_apres);
     
     // Deuxieme perm inexistante
-    $annee_1 = 2024;
-    $semaine_1 = 1;
+    $annee_1 = $this->table_permanences->annee;
+    $semaine_1 = $taille_equipe - 1;
     $annee_2 = 2099;
-    $semaine_2 = 2;
+    $semaine_2 = 1;
     $code_resp1_avant = Enregistrement_Permanence::lire_code_responsable($semaine_1, $annee_1);
     
-    $fait = Enregistreur_Permanence::permute_responsable($semaine_1,
+    $fait = Enregistreur_Permanence::permuter_responsable($semaine_1,
                                                        $annee_1,
                                                        $semaine_2,
                                                        $annee_2);
@@ -183,15 +193,15 @@ final class Enregistreur_PermanenceTest extends TestCase {
     $this->assertEquals($code_resp1_avant, $code_resp1_apres);
     
     // arguments avec valeurs valides
-    $annee_1 = 2024;
+    $annee_1 = $this->table_permanences->annee;
     $semaine_1 = 1;
-    $annee_2 = 2024;
-    $semaine_2 = 2 ;
+    $annee_2 = $this->table_permanences->annee;
+    $semaine_2 = $taille_equipe - 1;
     
     $code_resp1_avant = Enregistrement_Permanence::lire_code_responsable($semaine_1, $annee_1);
     $code_resp2_avant = Enregistrement_Permanence::lire_code_responsable($semaine_2, $annee_2);
 
-    $fait = Enregistreur_Permanence::permute_responsable($semaine_1,
+    $fait = Enregistreur_Permanence::permuter_responsable($semaine_1,
                                                        $annee_1,
                                                        $semaine_2,
                                                        $annee_2);

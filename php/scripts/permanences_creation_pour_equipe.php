@@ -52,7 +52,7 @@ $codes_membre = array();
 Collecteur_Equipe_Permanence::collecte_codes_membres_equipe($codes_membre);
 
 if (count($codes_membre) > 0) {
-    Enregistreur_Permanence::ajoute_permanences($codes_membre);
+    Enregistreur_Permanence::etendre_calendrier($codes_membre);
 }
 
 header('location:../../permanences.php');

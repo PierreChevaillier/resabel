@@ -176,7 +176,7 @@ $enreg_connexion->modifier_date_derniere_connexion();
 // Verifie si l'utilisateur est de permanence ou pas
 $permanence = false;
 /*
- Permanence::cette_semaine($perm);
+ $perm = Permanence::cette_semaine();
  $permanence = $perm->a_comme_responsable($p);
  */
  if ($permanence)

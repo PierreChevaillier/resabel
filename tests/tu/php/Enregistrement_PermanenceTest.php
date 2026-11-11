@@ -182,7 +182,7 @@ class Enregistrement_PermanenceTest extends TestCase {
     /**
      * Cas ou la table des permanences est vide
      */
-    $perm = Enregistrement_Permanence::recherche_derniere(); // methode sous test
+    $perm = Enregistrement_Permanence::rechercher_derniere(); // methode sous test
     $this->assertNull($perm);
 
     /**
@@ -190,7 +190,7 @@ class Enregistrement_PermanenceTest extends TestCase {
      */
     $this->creer_permanences_existantes();
 
-    $perm = Enregistrement_Permanence::recherche_derniere(); // methode sous test
+    $perm = Enregistrement_Permanence::rechercher_derniere(); // methode sous test
     $this->assertNotNull($perm);
     $this->assertEquals($this->annee, $perm->annee());
     $nb_semaine = count($this->codes_membre);
@@ -233,7 +233,7 @@ class Enregistrement_PermanenceTest extends TestCase {
     /**
      * cas ou il n'y a pas de permanence enregistrees apres la permanence
      */
-    $derniere = Enregistrement_Permanence::recherche_derniere();
+    $derniere = Enregistrement_Permanence::rechercher_derniere();
     $annee = $derniere->annee() + 1;
     $semaine = 1;
     $perm = new Permanence($semaine, $annee);
@@ -299,7 +299,7 @@ class Enregistrement_PermanenceTest extends TestCase {
 
     $this->creer_permanences_existantes();
 
-    $perm = Enregistrement_Permanence::recherche_derniere();
+    $perm = Enregistrement_Permanence::rechercher_derniere();
     if (! is_null($perm)) {
       $this->enregistrement = new Enregistrement_Permanence();
       $this->enregistrement->def_permanence($perm);
@@ -321,7 +321,7 @@ class Enregistrement_PermanenceTest extends TestCase {
   public function testChangementResponsable(): void {
     // Il faut une permanence, on prend la derniere
     $this->creer_permanences_existantes();
-    $perm = Enregistrement_Permanence::recherche_derniere();
+    $perm = Enregistrement_Permanence::rechercher_derniere();
 
     if (! is_null($perm)) {
       $code_resp_avant = $perm->code_responsable();
@@ -330,14 +330,14 @@ class Enregistrement_PermanenceTest extends TestCase {
       $this->enregistrement->def_permanence($perm);
       
       $code_nouveau_resp = $code_resp_avant + 1;
-      $fait = $this->enregistrement->change_responsable($code_nouveau_resp);
+      $fait = $this->enregistrement->changer_responsable($code_nouveau_resp);
       $this->assertTrue($fait);
       
       $code_membre_apres = $this->lire_code_responsable($perm);
       $this->assertEquals($code_nouveau_resp , $code_membre_apres);
       
       // effacement effet de bord du test
-      $this->enregistrement->change_responsable($code_resp_avant);
+      $this->enregistrement->changer_responsable($code_resp_avant);
     }
   }
 
@@ -352,7 +352,7 @@ class Enregistrement_PermanenceTest extends TestCase {
      * Cas ou la permanence n'a pas ete definie
      */
     $this->enregistrement = new Enregistrement_Permanence();
-    $status = $this->enregistrement->supprime_permanence_et_suivantes();
+    $status = $this->enregistrement->supprimer_permanence_et_suivantes();
     $this->assertEquals(-1, $status);
   
     /**
@@ -361,7 +361,7 @@ class Enregistrement_PermanenceTest extends TestCase {
     $perm = new Permanence($semaine = 1, $annee = 1970);
     $this->enregistrement->def_permanence($perm);    
 
-    $status = $this->enregistrement->supprime_permanence_et_suivantes();
+    $status = $this->enregistrement->supprimer_permanence_et_suivantes();
     $this->assertEquals(1, $status);
 
     // ---------------------------------------------------------------------------
@@ -370,7 +370,7 @@ class Enregistrement_PermanenceTest extends TestCase {
     $this->creer_permanences_existantes();
     $n0 = $this->nombre_enregistrement();
 
-    $derniere = Enregistrement_Permanence::recherche_derniere();
+    $derniere = Enregistrement_Permanence::rechercher_derniere();
 
     /**
      * cas ou il n'y a pas de permanence enregistrees apres la permanence
@@ -380,7 +380,7 @@ class Enregistrement_PermanenceTest extends TestCase {
     $semaine = 1;
     $perm = new Permanence($semaine, $annee);
     $this->enregistrement->def_permanence($perm);    
-    $status = $this->enregistrement->supprime_permanence_et_suivantes();
+    $status = $this->enregistrement->supprimer_permanence_et_suivantes();
     $this->assertEquals(1, $status);
     $n1 = $this->nombre_enregistrement();
     $this->assertEquals($n0, $n1);
@@ -393,7 +393,7 @@ class Enregistrement_PermanenceTest extends TestCase {
     $perm = new Permanence($semaine, $annee);
   
     $this->enregistrement->def_permanence($perm);
-    $status = $this->enregistrement->supprime_permanence_et_suivantes();
+    $status = $this->enregistrement->supprimer_permanence_et_suivantes();
     $this->assertEquals(1, $status);
     $n1 = $this->nombre_enregistrement();
     $nb_permanences_supprimees = $derniere->nombre_semaines_depuis($perm);
@@ -402,7 +402,7 @@ class Enregistrement_PermanenceTest extends TestCase {
     // cas d'une permanence avant l'annee civile courante
     // ATTENTION : suppose que la donnee existe (cf. $this->creer_permanences_existantes())
     
-    $derniere = Enregistrement_Permanence::recherche_derniere();
+    $derniere = Enregistrement_Permanence::rechercher_derniere();
     if (! is_null($derniere)) {
       $annee = $derniere->annee() - 1;
       $semaine = max(1, $derniere->semaine() - 1);
@@ -410,7 +410,7 @@ class Enregistrement_PermanenceTest extends TestCase {
       $this->enregistrement->def_permanence($perm);
 
       $n0 = $this->nombre_enregistrement();
-      $status = $this->enregistrement->supprime_permanence_et_suivantes();
+      $status = $this->enregistrement->supprimer_permanence_et_suivantes();
       $this->assertEquals(1, $status);
       $n1 = $this->nombre_enregistrement();
       $nb_permanences_supprimees = $derniere->nombre_semaines_depuis($perm);

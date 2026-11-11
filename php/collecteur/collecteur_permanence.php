@@ -42,17 +42,16 @@ class Collecteur_Permanence {
   
   public static function calendrier_est_vide(): bool {
     $condition = false;
-    $derniere_permanence = Enregistrement_Permanence::recherche_derniere();
+    $derniere_permanence = Enregistrement_Permanence::rechercher_derniere();
     $condition = is_null($derniere_permanence);
     return $condition;
   }
   
   public static function derniere_permanence_est_avant_cette_semaine(): bool {
-    $condition = false;
-    $derniere_permanence = Enregistrement_Permanence::recherche_derniere();
+    $condition = true; // cas ou le calendrier est vide
+    $derniere_permanence = Enregistrement_Permanence::rechercher_derniere();
     if (!is_null($derniere_permanence)) {
-      $perm = null;
-      Permanence::cette_semaine($perm);
+      $perm = Permanence::cette_semaine();
       $jour_perm = $perm->jour();
       $jour_derniere = $derniere_permanence->jour();
       $condition = $jour_perm->est_apres($jour_derniere);
@@ -63,10 +62,9 @@ class Collecteur_Permanence {
   public static function premiere_permanence_extension_calendrier(): ?Permanence {
     $premiere = null;
     if (self::calendrier_est_vide() || self::derniere_permanence_est_avant_cette_semaine()) {
-      $premiere = null;
-      Permanence::cette_semaine($premiere);
+      $premiere = Permanence::cette_semaine();
     } else {
-      $perm = Enregistrement_Permanence::recherche_derniere();
+      $perm = Enregistrement_Permanence::rechercher_derniere();
       $premiere = $perm->prochaine();
     }
     return $premiere;

@@ -137,7 +137,7 @@ require_once 'php/metier/personne.php';
       return $status;
       }
     
-      static function recherche_derniere(): ?Permanence {
+      static function rechercher_derniere(): ?Permanence {
       $permanence_trouvee = null;
       $requete = "SELECT annee, semaine, code_membre FROM " . self::source() . " ORDER by annee DESC, semaine DESC LIMIT 1";
       $bdd = Base_Donnees::acces();
@@ -162,7 +162,7 @@ require_once 'php/metier/personne.php';
       return $code_responsable;
     }
     
-    public function enregistre() {
+    public function enregistrer(): bool {
       $fait = false;
       if ($this->permanence == null)
         return $fait;
@@ -187,7 +187,7 @@ require_once 'php/metier/personne.php';
       return $fait;
     }
     
-    public function change_responsable(int $code_membre): bool {
+    public function changer_responsable(int $code_membre): bool {
       if (is_null($this->permanence) || ($code_membre <= 0)) return false;
       $fait = false;
       $code_sql = "UPDATE " . self::source()
@@ -205,7 +205,7 @@ require_once 'php/metier/personne.php';
       return $fait;
     }
     
-  public function supprime_permanence_et_suivantes(): int {
+  public function supprimer_permanence_et_suivantes(): int {
     if (is_null($this->permanence)) return -1;
     $nb = 0;
     try {

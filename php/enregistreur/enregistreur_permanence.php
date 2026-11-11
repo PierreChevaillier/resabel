@@ -44,28 +44,28 @@ require_once 'php/bdd/enregistrement_permanence.php';
 
 class Enregistreur_Permanence {
   
-  public static function etend_calendrier(array & $codes_membres): int {
-    $code_retour = 0;
+  public static function etendre_calendrier(array & $codes_membres): int {
+    $code_retour = 1;
     //$codes_membres = array();
     //Collecteur_Permanence::collecte_codes_membres_equipe($codes_membres);
     if (count($codes_membres) == 0) {
-      $code_retour = 1;
+      $code_retour = 0;
     } else {
-      $fait = self::ajoute_permanences($codes_membres);
+      $fait = self::ajouter_permanences($codes_membres);
       if (!$fait) $code_retour = 2;
     }
     return $code_retour;
   }
   
-  public static function tronque_calendrier(int $semaine, int $annee): int {
+  public static function tronquer_calendrier(int $semaine, int $annee): int {
     $perm = new Permanence($semaine, $annee);
     $enregistrement = new Enregistrement_Permanence();
     $enregistrement->def_permanence($perm);
-    $n = $enregistrement->supprime_permanence_et_suivantes();
+    $n = $enregistrement->supprimer_permanence_et_suivantes();
     return $n;
   }
   
-  public static function ajoute_permanences(array & $codes_membre): bool {
+  public static function ajouter_permanences(array & $codes_membre): bool {
     $fait = false;
     $code_membre = 0;
     
@@ -80,7 +80,7 @@ class Enregistreur_Permanence {
         . ' => ' . $perm->semaine() . ' / ' . $perm->annee() . PHP_EOL;
       
       $enreg->def_permanence($perm);
-      $enreg->enregistre();
+      $enreg->enregistrer();
       
       $perm = $perm->prochaine();
     }
@@ -89,7 +89,7 @@ class Enregistreur_Permanence {
     return $fait;
   }
   
-  public static function permute_responsable(int $semaine_perm1,
+  public static function permuter_responsable(int $semaine_perm1,
                                              int $annee_perm1,
                                              int $semaine_perm2,
                                              int $annee_perm2): bool {
@@ -121,9 +121,9 @@ class Enregistreur_Permanence {
     $bdd = Base_Donnees::acces();
     $bdd->beginTransaction();
     {
-      $perm1_ok = $enreg1->change_responsable($code_resp2);
+      $perm1_ok = $enreg1->changer_responsable($code_resp2);
       if ($perm1_ok) {
-        $perm2_ok = $enreg2->change_responsable($code_resp1);
+        $perm2_ok = $enreg2->changer_responsable($code_resp1);
         if (!$perm2_ok)
           $bdd->rollback();
       } else {
@@ -135,7 +135,7 @@ class Enregistreur_Permanence {
     return $fait;
   }
   
-  public static function change_responsable(int $semaine,
+  public static function changer_responsable(int $semaine,
                                             int $annee,
                                             int $code_nouveau_responsable): bool {
     $faisable = Permanence::semaine_valide($semaine, $annee)
@@ -146,7 +146,7 @@ class Enregistreur_Permanence {
     $perm = new Permanence($semaine, $annee);
     $enreg->def_permanence($perm);
     
-    $fait = $enreg->change_responsable($code_nouveau_responsable);
+    $fait = $enreg->changer_responsable($code_nouveau_responsable);
     
     return $fait;
   }

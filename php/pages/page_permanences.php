@@ -52,8 +52,7 @@
         $this->ajoute_contenu($e);
       }
       
-      $perm_semaine = null;
-      Permanence::cette_semaine($perm_semaine);
+      $perm_semaine = Permanence::cette_semaine();
       
       $this->enregistrement_permanence = new Enregistrement_Permanence();
       $this->enregistrement_permanence->def_permanence($perm_semaine);

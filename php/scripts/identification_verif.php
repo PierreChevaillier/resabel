@@ -179,7 +179,7 @@
     // Teste si l'utilisateur est de permanence ou pas
     $permanence = false;
     /*
-     Permanence::cette_semaine($perm);
+     $perm = Permanence::cette_semaine();
      $permanence = $perm->a_comme_responsable($p);
      */
      if ($permanence)

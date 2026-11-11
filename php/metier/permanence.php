@@ -24,7 +24,7 @@
  * revision : 28-dec-2019 pchevaillier@gmail.com impact refonte Calendrier
  * revision : 09-oct-2024 pchevaillier@gmail.com typage
  * revision : 15-fev-2025 pchevaillier@gmail.com + prochaine()
- * revision : 04-nov-2026 pchevaillier@gmail.com + nombre_semaines_depuis()
+ * revision : 04-nov-2026 pchevaillier@gmail.com + nombre_semaines_depuis() * cette_semaine()
  * ----------------------------------------------------------------------------
  * commentaires :
  * -
@@ -62,16 +62,15 @@ class Permanence {
     $this->semaine = $semaine;
     $this->annee = $annee;
   }
-  /*
+
+  /**
    * Creation de la permanence pour la semaine en cours
-   * TODO: retourner la nouvelle permanence, ce sera plus clair
    */
-  public static function cette_semaine(?Permanence & $permanence): void {
+  public static function cette_semaine(): Permanence {
     $j = Calendrier::aujourdhui();
-    $permanence = new Permanence($j->numero_semaine(), Calendrier::annee_semaine($j));
-    return;
+    return new Permanence($j->numero_semaine(), Calendrier::annee_semaine($j));
   }
-  
+
   public function prochaine(): Permanence {
     $j = $this->jour();
     $jour_prochaine = $j->add(new DateInterval('P7D'));
