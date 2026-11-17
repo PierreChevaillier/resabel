@@ -15,7 +15,7 @@
  *   PHP 8.1 sur hebergeur web
  * ----------------------------------------------------------------------------
  * creation : 12-nov-2023 pchevaillier@gmail.com depuis indentification_verif.php
- * revision :
+ * revision : 13-nov-2026 pchevaillier@gmail.com + uttilisateurirce de permanence
  * ----------------------------------------------------------------------------
  * commentaires :
  * - en chantier V2 - pas completement teste
@@ -55,11 +55,6 @@ if (isset($_GET['c'])) {
   header("location: ../../index.html");
   exit();
 }
-
-/* TODO
-if (isset($_GET['n_clb']))
-  $_SESSION['n_clb'] = $_GET['n_clb'];
-*/
 
 if (isset($_GET['s'])) {
   $code_site = intval($_GET['s']);
@@ -104,7 +99,7 @@ require_once 'php/bdd/enregistrement_club.php';
 //require_once 'php/jour.php';
 require_once 'php/bdd/enregistrement_membre.php';
 require_once 'php/metier/membre.php';
-//require_once 'php/permanence.php';
+require_once 'php/collecteur/collecteur_permanence.php';
 
 // ============================================================================
 // --- verification de l'identite :
@@ -174,13 +169,8 @@ $connexion->def_date_derniere_connexion(Calendrier::maintenant());
 $enreg_connexion->modifier_date_derniere_connexion();
   
 // Verifie si l'utilisateur est de permanence ou pas
-$permanence = false;
-/*
- $perm = Permanence::cette_semaine();
- $permanence = $perm->a_comme_responsable($p);
- */
- if ($permanence)
-  $_SESSION['prm'] = true;
+$de_permanence = Collecteur_Permanence::est_de_permanence($membre);
+$_SESSION['prm'] = $de_permanence;
 
 // Teste si l'utilisateur est administrateur du systeme d'information
 $admin = $enreg_membre->recherche_si_admin();
@@ -200,7 +190,7 @@ elseif ($erreur_mot_passe)
 elseif (!$_SESSION['act']) {
   header("location: ../../accueil_perso.php");
  // header("location: ../../page_tableau_journalier_sorties.php?ta=os&d=" . Jour::aujourdhui()->jour);
-} elseif ($permanence) {
+} elseif ($de_permanence) {
   header("location: ../../accueil_perso.php");
   /*
   $j0 = date("N");

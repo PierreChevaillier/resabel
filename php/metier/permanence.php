@@ -79,6 +79,14 @@ class Permanence {
     return $prochaine;
   }
   
+  public function precedente(): Permanence {
+    $j = $this->jour();
+    $jour_precedente = $j->sub(new DateInterval('P7D'));
+    $precedente = new Permanence($jour_precedente->numero_semaine(),
+                                Calendrier::annee_semaine($jour_precedente));
+    return $precedente;
+  }
+
   public function egale(Permanence $perm): bool {
     return (($this->annee == $perm->annee) && ($this->semaine == $perm->semaine));
   }

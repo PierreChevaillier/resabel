@@ -297,8 +297,17 @@ class Enregistrement_PermanenceTest extends TestCase {
    */
   public function testPermanenceACommeResponsable(): void {
 
+    // -- Cas ou la table est vide
+    $permanence = new Permanence($semaine = 1, $annee = 1970);
+    $enregistrement_perm = new Enregistrement_Permanence($permanence);
+
+    $personne = new Personne(1);
+    $condition = $enregistrement_perm->a_comme_responsable($personne);
+    $this->assertFalse($condition);
+
     $this->creer_permanences_existantes();
 
+    // Il faut une permanence qui existe, on prend la derniere
     $perm = Enregistrement_Permanence::rechercher_derniere();
     if (! is_null($perm)) {
       $this->enregistrement = new Enregistrement_Permanence();

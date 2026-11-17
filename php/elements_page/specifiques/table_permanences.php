@@ -10,88 +10,66 @@
   //              PHP 7.0 sur hebergeur web
   // --------------------------------------------------------------------------
   // creation : 04-jun-2019 pchevaillier@gmail.com
-  // revision :
+  // revision : 14-nov-2026 pchevaillier@gmail.com + menu_actions
   // --------------------------------------------------------------------------
   // commentaires :
   // attention :
+  //  - incomplet
   // a faire :
   // ==========================================================================
 
-  require_once 'php/metier/permanence.php';
-  require_once 'php/elements_page/specifiques/vue_personne.php';
+require_once 'php/elements_page/generiques/table_elements.php';
+require_once 'php/elements_page/specifiques/vue_personne.php';
   
-  // --------------------------------------------------------------------------
-  class Table_Permanences extends Element {
+// ----------------------------------------------------------------------------
+class Table_Permanences extends Table_Elements {
     
-    private $elements = array(); // elements de la table (1 ligne = 1 element)
+  public function initialiser() {
+    // Rien de specifique a faire ici
+  }
     
-    protected $menu_action;
-    public function def_menu_action($menu) {
-      $this->menu_action = $menu;
+  protected function afficher_corps() {
+    
+    $presentation_nom = new Afficheur_Nom();
+    $presentation_tel = new Afficheur_telephone();
+    $presentation_courriel = new Afficheur_Courriel_Actif();
+    $sujet_courriel = "Permanence"; // pas de sujet particulier ici
+    
+    if (!isset($this->elements)) {
+      echo '<tr><td colspan="6">Aucune permanence future n\'est programmée.</td></tr>';
+      return;
     }
-    
-    public function def_elements($liste_elements) {
-      $this->elements = $liste_elements;
-    }
-    
-    public function __construct($page) {
-      $this->def_page($page);
-    }
-    
-    public function initialiser() {
-      // Rien de specifique a faire ici
-    }
-    
-    protected function afficher_debut() {
-      echo '<div class="container"><table class="table table-sm table-striped table-hover">';
-      echo '<tbody>';
-    }
-    
-    protected function afficher_menu_actions($personne) {
-      if (isset($this->menu_action)) {
-        // il n'y a pas necessairement de menu (depend du contexte)
-        $this->menu_action->personne = $personne;
-        $this->menu_action->initialiser();
-        $this->menu_action->afficher();
+    $i = 0;
+    $n = count($this->elements) - 1;
+    foreach ($this->elements as $perm) {
+      echo '<tr>';
+      echo '<td>' . $perm->semaine() . '</td>';
+      echo '<td>' . $perm->jour_texte() . '</td>';
+      $resp = $perm->responsable();
+      $nom = '';
+      $telephone = '';
+      $courriel = '';
+      if (isset($resp)) {
+        $presentation_nom->def_personne($resp);
+        $nom = $presentation_nom->formatter();
+        $presentation_courriel->def_personne($resp);
+        $telephone =  $presentation_tel->formatter($resp->telephone);
+        $courriel = $presentation_courriel->formatter("Je te contacte car tu es de permanence la semaine du " . $perm->jour_texte() . ".",  $sujet_courriel);
       }
-    }
-    
-    protected function afficher_corps() {
+      echo '<td>' . $nom . '</td>';
+      echo '<td><span>' . $telephone . '</span></td>';
+      echo '<td>' . $courriel . '</td>';
       
-      $presentation_nom = new Afficheur_Nom();
-      $presentation_tel = new Afficheur_telephone();
-      $presentation_courriel = new Afficheur_Courriel_Actif();
-      $sujet_courriel = "Permanence"; // pas de sujet particulier ici
-      
-      if (!isset($this->elements)) return; // on ne sait jamais...
-      foreach ($this->elements as $perm) {
-        echo '<tr>';
-        echo '<td>' . $perm->semaine() . '</td>';
-        echo '<td>' . $perm->jour_texte() . '</td>';
-        $resp = $perm->responsable();
-        $nom = '';
-        $telephone = '';
-        $courriel = '';
-        if (isset($resp)) {
-          $presentation_nom->def_personne($resp);
-          $nom = $presentation_nom->formatter();
-          $presentation_courriel->def_personne($resp);
-          $telephone =  $presentation_tel->formatter($resp->telephone);
-          $courriel = $presentation_courriel->formatter("Je te contacte car tu es de permanence la semaine du " . $perm->jour_texte() . ".",  $sujet_courriel);
-        }
-        echo '<td>' . $nom . '</td>';
-        echo '<td><span>' . $telephone . '</span></td>';
-        echo '<td>' . $courriel . '</td>';
-        echo '<td>';
-        $this->afficher_menu_actions($resp);
-        echo '</td></tr>';
-      }
-    }
-    
-    protected function afficher_fin() {
-      echo "</tbody></table></div>\n";
+      echo '<td>';
+      $this->menu_action->est_premier = ($i == 0);
+      $this->menu_action->est_dernier = ($i == $n);
+      $this->afficher_menu_actions($perm);
+      echo '</td></tr>';
+      $i++;
     }
   }
+  
+}
   
   // ==========================================================================
 ?>

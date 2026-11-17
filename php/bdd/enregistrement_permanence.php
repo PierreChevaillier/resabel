@@ -43,6 +43,12 @@ require_once 'php/metier/personne.php';
     public function permanence(): ?Permanence { return $this->permanence; }
     public function def_permanence(Permanence $permanence): void { $this->permanence = $permanence; }
     
+    public function __construct(?Permanence $permanence = null, ?Personne $responsable = null) {
+      $this->permanence = $permanence;
+      if (!is_null($responsable))
+        $this->permanence->def_responsable($responsable);
+    }
+
     static function source(): string {
       return Base_Donnees::$prefix_table . 'permanences';
     }

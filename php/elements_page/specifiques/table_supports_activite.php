@@ -18,55 +18,15 @@
   // a faire :
   // ==========================================================================
 
-  require_once 'php/metier/support_activite.php';
-  //require_once 'php/bdd/enregistrement_support_activite.php';
-  
-  
-  abstract class Table_elements extends Element {
-    protected $elements = array(); // elements de la table (1 ligne = 1 element)
-    
-    public $affiche_creation = false;
-    
-    protected $menu_action = null;
-    public function def_menu_action($menu) {
-      $this->menu_action = $menu;
-    }
-    
-    public function def_elements($liste_elements) {
-      $this->elements = $liste_elements;
-    }
-    /*
-    public function __construct($page) {
-      $this->def_page($page);
-    }
-    */
-    public function initialiser() {
-      // Rien de specifique a faire ici
-    }
-    
-    protected function afficher_debut() {
-      echo '<div class="container"><table class="table table-sm table-striped table-hover">';
-      echo '<tbody>';
-    }
-    
-    protected function afficher_menu_actions($item) {
-      if (!is_null($this->menu_action)) {  // il n'y a pas necessairement de menu (depend du contexte)
-        $this->menu_action->def_objet($item);
-        $this->menu_action->initialiser();
-        $this->menu_action->afficher();
-      }
-    }
-    
-    protected function afficher_fin() {
-      echo "</tbody>\n";
-      echo "</table></div>\n";
-    }
-
-  }
+  require_once 'php/elements_page/generiques/table_elements.php';
   
   // --------------------------------------------------------------------------
 class Table_Supports_activite extends Table_Elements {
   
+  public function initialiser() {
+      // Rien de specifique a faire ici
+  }
+
   protected function afficher_corps() {
     
     if (!isset($this->elements)) return; // on ne sait jamais...
@@ -112,9 +72,6 @@ class Table_Supports_activite extends Table_Elements {
     }
   }
   
-  protected function afficher_fin() {
-    echo "</tbody></table></div>\n";
-  }
 }
 
 // ============================================================================

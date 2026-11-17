@@ -35,11 +35,19 @@
 declare(strict_types=1);
 
 require_once 'php/metier/permanence.php';
+require_once 'php/metier/membre.php';
 require_once 'php/bdd/enregistrement_permanence.php';
 
 // ============================================================================
 class Collecteur_Permanence {
   
+  public static function est_de_permanence(Personne $personne): bool {
+    $permanence = Permanence::cette_semaine();
+    $enregistrement_perm = new Enregistrement_Permanence($permanence);
+    $condition = $enregistrement_perm->a_comme_responsable($personne);
+    return $condition;
+  }
+
   public static function calendrier_est_vide(): bool {
     $condition = false;
     $derniere_permanence = Enregistrement_Permanence::rechercher_derniere();

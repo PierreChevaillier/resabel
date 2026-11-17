@@ -31,7 +31,7 @@
   class Page_Supports_Activite extends Page_Menu {
     
     public $criteres_selection = "";
-    private $table = null;
+    private ?Table_Elements $table = null;
     
     public function definir_elements() {
       
@@ -59,7 +59,7 @@
       }
       
       $this->table = new Table_Supports_Activite($this);
-      $this->table->def_menu_action(new Menu_Actions_Support_Activite($this));
+      $this->table->menu_action = new Menu_Actions_Support_Activite($this);
       $this->ajoute_contenu($this->table);
   
     }
@@ -72,7 +72,7 @@
         $this->criteres_selection = "support.actif = 1";
       
       Enregistrement_Support_Activite::collecter($this->criteres_selection, $ordre_tri, $supports);
-      $this->table->def_elements($supports);
+      $this->table->elements = $supports;
       parent::initialiser();
     }
     
