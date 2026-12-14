@@ -24,6 +24,7 @@
  * revision : 09-oct-2024 pchevaillier@gmail.com + collecter_codes_membre
  * revision : 19-feb-2025 pchevaillier@gmail.com + ajouter, supprimer, decaler_rang
  * revision : 24-oct-2026 pchevaillier@gmail.com - reference au club
+ * revision : 22-nov-2026 pchevaillier@gmail.com + collecter_membres_role
  * ----------------------------------------------------------------------------
  * commentaires :
  * -
@@ -150,20 +151,28 @@ class Enregistrement_Entite_Organisationnelle {
     return $nombre;
   }
   
-  static function collecter_codes_membres_role(int $code_composante,
-                                              int $code_role,
-                                              array & $codes_membre): bool {
+  static function collecter_membres_role(int $code_composante,
+                                          int $code_role,
+                                          array & $membres): bool {
     $fait = false;
     try {
       $bdd = Base_Donnees::acces();
-      $source = Base_Donnees::$prefix_table . "roles_membres";
-      $requete = "SELECT code_membre FROM " . $source
-        . " WHERE code_composante = " . $code_composante
-        . " AND code_role = " . $code_role
-        . " ORDER BY rang";
+      $source = Base_Donnees::$prefix_table . "roles_membres AS RM INNER JOIN " . Base_Donnees::$prefix_table . "membres AS M ON RM.code_membre = M.code";
+      $infos = "M.code, M.genre, M.prenom, M.nom, M.telephone, M.courriel";
+      $filtres = "RM.code_composante = " . $code_composante . " AND RM.code_role = " . $code_role;
+      $requete = "SELECT " . $infos 
+        . " FROM " . $source
+        . " WHERE " . $filtres
+        . " ORDER BY RM.rang";
       $resultat = $bdd->query($requete);
       while ($donnee = $resultat->fetch(PDO::FETCH_OBJ)) {
-        $codes_membre[] = $donnee->code_membre;
+        $personne = new Membre($donnee->code);
+        $membres[] = $personne;
+        $personne->def_prenom($donnee->prenom);
+        $personne->def_nom($donnee->nom);
+        $personne->def_genre($donnee->genre);
+        $personne->def_telephone($donnee->telephone);
+        $personne->def_courriel($donnee->courriel);
       }
       $fait = true;
     } catch (PDOException $e) {
@@ -171,7 +180,29 @@ class Enregistrement_Entite_Organisationnelle {
     }
     return $fait;
   }
-  
+
+  static function collecter_codes_membres_role(int $code_composante,
+                                            int $code_role,
+                                            array & $codes_membre): bool {
+  $fait = false;
+  try {
+    $bdd = Base_Donnees::acces();
+    $source = Base_Donnees::$prefix_table . "roles_membres";
+    $requete = "SELECT code_membre FROM " . $source
+      . " WHERE code_composante = " . $code_composante
+      . " AND code_role = " . $code_role
+      . " ORDER BY rang";
+    $resultat = $bdd->query($requete);
+    while ($donnee = $resultat->fetch(PDO::FETCH_OBJ)) {
+      $codes_membre[] = $donnee->code_membre;
+    }
+    $fait = true;
+  } catch (PDOException $e) {
+    Base_Donnees::sortir_sur_exception($source, $e);
+  }
+  return $fait;
+}
+
   static function rang_personne(int $code_composante,
                                 int $code_role,
                                 int $code_membre): ?int {

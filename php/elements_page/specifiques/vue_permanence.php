@@ -118,9 +118,9 @@ class Menu_Actions_Permanence extends Menu_Actions_Element {
     parent::__construct($page, $id_modal, $titre_modal);
 
     // ajout des fichiers des scripts associes aux actions du menu
-    //$page->javascripts[] = "js/requete_info_support_activite.js";
-    //$page->javascripts[] = "js/requete_maj_support_actif.js";
-    
+    $page->ajouter_script('../jquery/3.6.3/jquery.min.js');
+    $page->ajouter_script('../jquery-ui/1.13.2/jquery-ui.min.js');
+    $page->ajouter_script('js/actions_calendrier_permanences.js');    
   }
   
   public function initialiser() {
@@ -131,22 +131,13 @@ class Menu_Actions_Permanence extends Menu_Actions_Element {
     $get_perm = '&an=' . $perm->annee() . '&sem=' . $perm->semaine();
 
     $args_perm = $perm->annee() . ',' . $perm->semaine();
-    $arg_afficheur = "'" . $this->afficheur_action->id() . "'";
+    $arg_afficheur = "'" . $this->afficheur_action->id() . "'"; // id de l'element modal pour affichage du resultat de l'action
+    $arg_afficheur = htmlspecialchars($arg_afficheur, ENT_QUOTES);
 
       // type_action = mpp, ps, pa, pp, ps, tr
-      // id_affichage = id de l'element modal pour affichage du resultat de l'action
-      // annee, semaine de la permanence
-/*
-      echo '<a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#' . $this->afficheur_action->id() . '"'
-      . ' onclick="return requete_maj_calendrier_permanences(' . $this->support_activite->code() . ', 1, \'' . $this->afficheur_action->id() 
-      . '\');"'
-      . '>Rendre actif</a>';
-*/
-    //echo '<a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#' . $this->afficheur_info->id() . '"  onclick="return requete_info_support_activite(' . $this->permanence->code() .', \'' . $this->afficheur_info->id() . '\');">Afficher</a>';
-  
-      echo '<a class="dropdown-item" href="php/scripts/permanences_calendrier_modif.php?a=mr' 
-    . $get_perm
-    . '">Changer responsable</a>';
+    echo '<a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#' . $this->afficheur_action->id() . '"'
+      . ' onclick="return activer_formulaire_nouveau_resp(' . $arg_afficheur . ', ' . $args_perm . ');"'
+      . '>Changer responsable...</a>';
 
     if (!$this->est_premier) {
       echo '<a class="dropdown-item" href="php/scripts/permanences_calendrier_modif.php?a=pp' 
@@ -158,11 +149,13 @@ class Menu_Actions_Permanence extends Menu_Actions_Element {
       . $get_perm  
       . '">Permuter avec suivante</a>';
     }
+    /*
     if (!$this->est_unique) {
       echo '<a class="dropdown-item" href="php/scripts/permanences_calendrier_modif.php?a=pa' 
         .   $get_perm 
         . '">Permuter avec ...</a>';
     }
+    */
     echo '<a class="dropdown-item" href="php/scripts/permanences_calendrier_modif.php?a=tr' 
       . $get_perm 
       . '">Tronquer</a>';

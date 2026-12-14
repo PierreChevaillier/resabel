@@ -53,6 +53,14 @@ class Collecteur_Equipe_Permanence {
     return $fait;
   }
   
+  public static function membres_equipe(array & $membres): bool {
+    $fait = false;
+    $fait = Enregistrement_Entite_Organisationnelle::collecter_membres_role(self::$code_equipe_permanence,
+                                                                                  self::$code_role_responsable,
+                                                                                  $membres);
+    return $fait;
+  }
+  
   public static function code_responsable(): int {
     $code_resp = 0;
     $codes_resp = [];

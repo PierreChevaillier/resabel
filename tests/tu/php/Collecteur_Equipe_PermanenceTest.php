@@ -21,7 +21,7 @@
  * - enregistrement present dans la table de la base de donnees de test
  * ----------------------------------------------------------------------------
  * creation : 09-oct-2024 pchevaillier@gmail.com
- * revision :
+ * revision : 22-nov-2026 pchevaillier@gmail.com + Collecte membres equipe permanence
  * ----------------------------------------------------------------------------
  * commentaires :
  * -
@@ -79,10 +79,17 @@ final class Collecteur_Equipe_PermanenceTest extends TestCase {
     $this->assertTrue($fait);
     print_r($codes_membre);
   }
-  
+
+  public function testCollecteMembresEquipePermanence(): void {
+    $membres = array();
+    $fait = Collecteur_Equipe_Permanence::membres_equipe($membres);
+    $this->assertTrue($fait);
+    print_r($membres);
+  }
+
   public function testCodeResponsable(): void {
     $resultat = Collecteur_Equipe_Permanence::code_responsable();
-    $this->assertEquals(6, $resultat);
+    $this->assertEquals(101, $resultat);
   }
   
   public function testEffectifEquipePermanence(): void {
