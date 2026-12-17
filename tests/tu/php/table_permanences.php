@@ -103,8 +103,8 @@ class Table_Permanences extends Table_Base_Donnees {
     try {
       foreach ($this->codes_membre as $code_membre) {
         $annee = $perm->annee();
-        $semaine = $perm-> semaine();
-        $requete->bindParam(':annee', $this->annee, PDO::PARAM_INT);
+        $semaine = $perm->semaine();
+        $requete->bindParam(':annee', $annee, PDO::PARAM_INT);
         $requete->bindParam(':semaine', $semaine, PDO::PARAM_INT);
         $requete->bindParam(':code_membre', $code_membre, PDO::PARAM_INT);
         $ok = $requete->execute();

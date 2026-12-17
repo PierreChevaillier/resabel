@@ -154,6 +154,14 @@ final class Collecteur_PermanenceTest extends TestCase {
     Collecteur_Permanence::dates_extension_calendrier($nb_semaines, $debut, $fin);
     print("Extension du " . $debut . " au " . $fin . PHP_EOL);
   }
+
+  public function testPermanencesFutures(): void {
+    $this->table_permanences->creer_donnees();
+    $futures = array();
+    $ok = Collecteur_Permanence::permanences_futures($futures);
+    $this->assertTrue($ok);
+    $this->assertNotEmpty($futures);
+  }
 }
 // ============================================================================
 ?>

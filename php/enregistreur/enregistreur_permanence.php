@@ -76,8 +76,8 @@ class Enregistreur_Permanence {
       
       $responsable_perm = new Personne($code_membre);
       $perm->def_responsable($responsable_perm);
-      echo $perm->code_responsable() . ' : ' .  $perm->jour_texte()
-        . ' => ' . $perm->semaine() . ' / ' . $perm->annee() . PHP_EOL;
+      //echo $perm->code_responsable() . ' : ' .  $perm->jour_texte()
+      //  . ' => ' . $perm->semaine() . ' / ' . $perm->annee() . PHP_EOL;
       
       $enreg->def_permanence($perm);
       $enreg->enregistrer();
@@ -100,7 +100,7 @@ class Enregistreur_Permanence {
     $code_resp1 = Enregistrement_Permanence::lire_code_responsable($semaine_perm1, $annee_perm1);
     if (is_null($code_resp1)) return false;
     
-    print("code resp1 :" . $code_resp1 . PHP_EOL);
+    //print("code resp1 :" . $code_resp1 . PHP_EOL);
     $enreg1 = new Enregistrement_Permanence();
     $perm1 = new Permanence($semaine_perm1, $annee_perm1);
     $enreg1->def_permanence($perm1);
@@ -110,7 +110,7 @@ class Enregistreur_Permanence {
     $code_resp2 = Enregistrement_Permanence::lire_code_responsable($semaine_perm2, $annee_perm2);
     if (is_null($code_resp2)) return false;
     
-    print("code resp2 :" . $code_resp2 . PHP_EOL);
+    //print("code resp2 :" . $code_resp2 . PHP_EOL);
     $enreg2 = new Enregistrement_Permanence();
     $perm2 = new Permanence($semaine_perm2, $annee_perm2);
     $enreg2->def_permanence($perm2);

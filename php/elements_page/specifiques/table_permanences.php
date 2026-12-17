@@ -1,22 +1,40 @@
 <?php
-  // ==========================================================================
-  // contexte : Resabel - systeme de REServAtion de Bateau En Ligne
-  // description : Affichage du calendrier des permanences futures
-  // copyright (c) 2018-2019 AMP. Tous droits reserves.
-  // --------------------------------------------------------------------------
-  // utilisation : php - require_once <chemin_vers_ce_fichier.php>
-  // dependances : bootstrap 4.x
-  // teste avec : PHP 7.1 sur Mac OS 10.14 ;
-  //              PHP 7.0 sur hebergeur web
-  // --------------------------------------------------------------------------
-  // creation : 04-jun-2019 pchevaillier@gmail.com
-  // revision : 14-nov-2026 pchevaillier@gmail.com + menu_actions
-  // --------------------------------------------------------------------------
-  // commentaires :
-  // attention :
-  //  - incomplet
-  // a faire :
-  // ==========================================================================
+/* ============================================================================
+ * Resabel - systeme de REServAtion de Bateau En Ligne
+ * Copyright (C) 2024 Pierre Chevaillier
+ * contact: pchevaillier@gmail.com 70 allee de Broceliande, 29200 Brest, France
+ * ----------------------------------------------------------------------------
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License,
+ * or any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * ----------------------------------------------------------------------------
+ * description : Definition de la classe d'affichage
+ *               du calendrier des permanences futures
+ * utilisation : php - require_once <chemin_vers_ce_fichier_php>
+ * dependances :
+ * - 
+ * utilise avec :
+ *  - depuis oct-2026 :
+ *    PHP 8.5 sur macOS 27
+ * ----------------------------------------------------------------------------
+ * creation : 04-jun-2019 pchevaillier@gmail.com
+ * revision : 14-nov-2026 pchevaillier@gmail.com + menu_actions
+ * ----------------------------------------------------------------------------
+ * commentaires :
+ * - 
+ * attention :
+ * -
+ * a faire :
+ * -
+ * ============================================================================
+ */
 
 require_once 'php/elements_page/generiques/table_elements.php';
 require_once 'php/elements_page/specifiques/vue_personne.php';
@@ -60,16 +78,19 @@ class Table_Permanences extends Table_Elements {
       echo '<td><span>' . $telephone . '</span></td>';
       echo '<td>' . $courriel . '</td>';
       
-      echo '<td>';
-      $this->menu_action->est_premier = ($i == 0);
-      $this->menu_action->est_dernier = ($i == $n);
-      $this->afficher_menu_actions($perm);
-      echo '</td></tr>';
+      if (!is_null($this->menu_action)) {
+        echo '<td>';
+        $this->menu_action->est_premier = ($i == 0);
+        $this->menu_action->est_dernier = ($i == $n);
+        $this->afficher_menu_actions($perm);
+        echo '</td>';
+      }
+      echo '</tr>';
       $i++;
     }
   }
   
 }
   
-  // ==========================================================================
+// ============================================================================
 ?>

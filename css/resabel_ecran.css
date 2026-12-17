@@ -10,16 +10,35 @@
  revision : 15-jun-2019 pchevaillier@gmail.com maree (idem France 2018)
  revision : 24-fev-2024 pchevaillier@gmail.com zones saisie
  revision : 29-sep-2024 pchevaillier@gmail.com + scroll-container
+ revision : 16-dec-2026 pchevaillier@gmail.com tentative texte long/court selon media
  -------------------------------------------------------------------------------
  commentaires
  nom de couleurs : https://html-color-codes.info/color-names/
  ================================================================================
 */
 
-
-@media screen and (max-width: 480px) {
-  /* proprietes pour mobile */
+ /* proprietes pour mobile */
+ 
+/*
+* @media screen and (max-width: 480px) {
   .not_mobile { display: none; }
+}
+*/
+
+/*
+ * affichage textes longs ou courts selon media (mobile first)
+ */
+.rsbl-label-long {
+  display: none;
+}
+/* Tablette / Desktop (>= 768px) */
+@media (min-width: 768px) { 
+  .rsbl-label-court { 
+      display: none;
+  } 
+  .rsbl-label-long {
+    display: inline; 
+  } 
 }
 
 /*
@@ -57,7 +76,7 @@ footer {
 }
 
 form.rsbl-form {
-  background-color:#F8F8FF; //GostWhite;
+  background-color:#F8F8FF; /* GhostWhite; */
   padding-left: 10px;
   padding-right: 10px;
   padding-top: 10px;
@@ -65,11 +84,11 @@ form.rsbl-form {
 }
 
 input.form-control {
-  background-color:#FFFAF0; //FloralWhite;
+  background-color:#FFFAF0; /* FloralWhite; */
 }
 
 select.form-control {
-  background-color:#FFFAF0; //FloralWhite;
+  background-color:#FFFAF0; /* FloralWhite; */
 }
 
 /*
@@ -113,7 +132,7 @@ p.lead {
  */
 div.rsbl-scroll {
   padding-left: 10px;
-  background-color: #FFFAF0; //FloralWhite;
+  background-color: #FFFAF0; /*FloralWhite; */
   /* width: 600px; */
   height: 250px;
   overflow: scroll;

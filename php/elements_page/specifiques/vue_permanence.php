@@ -118,8 +118,6 @@ class Menu_Actions_Permanence extends Menu_Actions_Element {
     parent::__construct($page, $id_modal, $titre_modal);
 
     // ajout des fichiers des scripts associes aux actions du menu
-    $page->ajouter_script('../jquery/3.6.3/jquery.min.js');
-    $page->ajouter_script('../jquery-ui/1.13.2/jquery-ui.min.js');
     $page->ajouter_script('js/actions_calendrier_permanences.js');    
   }
   
@@ -132,9 +130,7 @@ class Menu_Actions_Permanence extends Menu_Actions_Element {
 
     $args_perm = $perm->annee() . ',' . $perm->semaine();
     $arg_afficheur = "'" . $this->afficheur_action->id() . "'"; // id de l'element modal pour affichage du resultat de l'action
-    $arg_afficheur = htmlspecialchars($arg_afficheur, ENT_QUOTES);
-
-      // type_action = mpp, ps, pa, pp, ps, tr
+    
     echo '<a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#' . $this->afficheur_action->id() . '"'
       . ' onclick="return activer_formulaire_nouveau_resp(' . $arg_afficheur . ', ' . $args_perm . ');"'
       . '>Changer responsable...</a>';
@@ -149,20 +145,23 @@ class Menu_Actions_Permanence extends Menu_Actions_Element {
       . $get_perm  
       . '">Permuter avec suivante</a>';
     }
-    /*
+    
     if (!$this->est_unique) {
-      echo '<a class="dropdown-item" href="php/scripts/permanences_calendrier_modif.php?a=pa' 
-        .   $get_perm 
-        . '">Permuter avec ...</a>';
+      $identite_resp = $perm->responsable()->identite();
+      $identite_resp = htmlspecialchars($identite_resp, ENT_QUOTES);
+      $args_perm = $perm->code_responsable() . ", '" . $identite_resp  . "'," . $perm->annee() . ',' . $perm->semaine();
+      $code_onclick = htmlspecialchars('return activer_formulaire_permutation_resp(' . $arg_afficheur . ', ' . $args_perm . ');', ENT_QUOTES);
+      echo '<a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#' . $this->afficheur_action->id() . '"'
+        . ' onclick="' . $code_onclick . '"'
+        . '>Permuter avec...</a>';
     }
-    */
+    
     echo '<a class="dropdown-item" href="php/scripts/permanences_calendrier_modif.php?a=tr' 
       . $get_perm 
       . '">Tronquer</a>';
   }
   
 }
-
 
 // ============================================================================
 ?>

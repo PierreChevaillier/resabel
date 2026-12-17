@@ -64,7 +64,7 @@ abstract class Table_elements extends Element {
   }
   
   protected function afficher_debut(): void {
-    echo '<div class="container"><table class="table table-sm table-striped table-hover">';
+    echo '<div class="container"><div class="table-responsive"><table class="table table-striped align-middle table-hover">';
     echo '<tbody>' . PHP_EOL;
   }
   
@@ -78,7 +78,7 @@ abstract class Table_elements extends Element {
   
   protected function afficher_fin(): void {
     echo '</tbody>' . PHP_EOL;
-    echo '</table></div>' . PHP_EOL;  
+    echo '</table></div></div>' . PHP_EOL;  
   }
 
 }

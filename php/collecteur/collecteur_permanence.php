@@ -18,12 +18,12 @@
  * description : Definition de la classe Collecteur_Permanence
  * utilisation : php - require_once <chemin_vers_ce_fichier_php>
  * dependances :
- * - code de la composante 'Permanence' dans la base de donnees
- * - code du role 'responsable' dans la base de donnees
+ * - 
  * ----------------------------------------------------------------------------
  * creation : 09-oct-2024 pchevaillier@gmail.com
  * revision : 20-feb-2025 pchevaillier@gmail.com
- * ----------------------------------------------------------------------------
+ * revision : 16-dec-2026 pchevaillier@gmail.com + collecter les permanences futures
+* ----------------------------------------------------------------------------
  * commentaires :
  * -
  * attention :
@@ -97,6 +97,14 @@ class Collecteur_Permanence {
     $derniere = self::derniere_permanence_extension_calendrier($premiere, $nb_semaines);
     $date_texte_derniere = $derniere->jour_texte();
     return;
+  }
+
+  public static function permanences_futures(& $futures): bool {
+    $perm = Permanence::cette_semaine();
+    $enregistrement = new Enregistrement_Permanence($perm);
+    $enregistrement->collecter_futures($futures);
+    $ok = true;
+    return $ok;
   }
 }
 // ============================================================================

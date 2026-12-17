@@ -112,7 +112,6 @@ require_once 'php/metier/personne.php';
     }
     
     function collecter_futures(& $futures) {
-      $status = false;
       $futures = array();
       try {
         $bdd = Base_Donnees::acces();
@@ -140,21 +139,20 @@ require_once 'php/metier/personne.php';
       } catch (PDOException $e) {
         Base_Donnees::sortir_sur_exception(self::source(), $e);
       }
-      return $status;
-      }
-    
-      static function rechercher_derniere(): ?Permanence {
-      $permanence_trouvee = null;
-      $requete = "SELECT annee, semaine, code_membre FROM " . self::source() . " ORDER by annee DESC, semaine DESC LIMIT 1";
-      $bdd = Base_Donnees::acces();
-      $resultat = $bdd->query($requete);
-      if ($donnee = $resultat->fetch(PDO::FETCH_OBJ)) {
-        $permanence_trouvee = new Permanence($donnee->semaine, $donnee->annee);
-        $responsable = new Personne($donnee->code_membre);
-        $permanence_trouvee->def_responsable($responsable);
-      }
-      return $permanence_trouvee;
     }
+    
+    static function rechercher_derniere(): ?Permanence {
+    $permanence_trouvee = null;
+    $requete = "SELECT annee, semaine, code_membre FROM " . self::source() . " ORDER by annee DESC, semaine DESC LIMIT 1";
+    $bdd = Base_Donnees::acces();
+    $resultat = $bdd->query($requete);
+    if ($donnee = $resultat->fetch(PDO::FETCH_OBJ)) {
+      $permanence_trouvee = new Permanence($donnee->semaine, $donnee->annee);
+      $responsable = new Personne($donnee->code_membre);
+      $permanence_trouvee->def_responsable($responsable);
+    }
+    return $permanence_trouvee;
+  }
     
     static function lire_code_responsable(int $semaine, int $annee): ?int {
       $code_responsable = null;

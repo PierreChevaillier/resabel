@@ -1,26 +1,46 @@
 <?php
-  // ==========================================================================
-  // contexte : Resabel - systeme de REServAtion de Bateau En Ligne
-  // description : Affichage des supports d'activite
-  // copyright (c) 2018-2024 AMP. Tous droits reserves.
-  // --------------------------------------------------------------------------
-  // utilisation : php - require_once <chemin_vers_ce_fichier.php>
-  // dependances : bootstrap 4.x
-  // teste avec : PHP 7.1 sur Mac OS 10.14 ;
-  //              PHP 7.0 sur hebergeur web
-  // --------------------------------------------------------------------------
-  // creation : 28-aug-2020 pchevaillier@gmail.com
-  // revision : 31-may-2024 pchevaillier@gmail.com + affichages usage et actif
-// revision: 05-jul-2024 pchevaillier@gmail.com + affichage photo
-  // --------------------------------------------------------------------------
-  // commentaires :
-  // attention :
-  // a faire :
-  // ==========================================================================
+/* ============================================================================
+ * Resabel - systeme de REServAtion de Bateau En Ligne
+ * Copyright (C) 2024 Pierre Chevaillier
+ * contact: pchevaillier@gmail.com 70 allee de Broceliande, 29200 Brest, France
+ * ----------------------------------------------------------------------------
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License,
+ * or any later version.
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details.
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ * ----------------------------------------------------------------------------
+ * description : Definition de la classe d'affichage 
+ *               de la liste de supports d'activite
+ * utilisation : php - require_once <chemin_vers_ce_fichier_php>
+ * dependances :
+ * - bootstrap 5.x
+ * utilise avec :
+ *  - depuis oct-2026 :
+ *    PHP 8.5 sur macOS 27
+ * ----------------------------------------------------------------------------
+ * creation : 28-aug-2020 pchevaillier@gmail.com
+ * revision : 31-may-2024 pchevaillier@gmail.com + affichages usage et actif
+ * revision: 05-jul-2024 pchevaillier@gmail.com + affichage photo
+ * revision : 17-dec-2026 pchevaillier@gmail.com + Menu_Actions extends Menu_Actions_Element
+ * ----------------------------------------------------------------------------
+ * commentaires :
+ * - 
+ * attention :
+ * -
+ * a faire :
+ * -
+ * ============================================================================
+ */
 
-  require_once 'php/elements_page/generiques/table_elements.php';
+require_once 'php/elements_page/generiques/table_elements.php';
   
-  // --------------------------------------------------------------------------
+// ============================================================================
 class Table_Supports_activite extends Table_Elements {
   
   public function initialiser() {
@@ -47,10 +67,7 @@ class Table_Supports_activite extends Table_Elements {
         }
         echo '<td style="text-align:center;">'. $photo . '</td>';
         
-        //if (is_a($item, 'Bateau'))
         echo '<td style="text-align:center;">'. $item->numero() . '</td>';
-        //else
-        //   echo '<td>&nbsp;</td>';
         echo '<td>'. $item->nom() . '</td>';
         echo '<td>'. $item->type->nom() . '</td>';
 
