@@ -41,16 +41,6 @@ class Page_Permanences extends Page_Menu {
     $element->def_titre("Permanences");
     $this->ajoute_element_haut($element);
   
-    if (isset($_SESSION['adm'])) {
-      // Possibilite de creer une nouvelle serie de perms
-      $e = new Element_Code();
-      $code_html = '<div>';
-      $code_html = $code_html . '<a href="php/scripts/permanences_creation_pour_equipe.php" class="btn btn-primary btn" role="button">Extension calendrier permanences</a>';
-      $code_html = $code_html . '</div>' . PHP_EOL;
-      $e->def_code($code_html);
-      $this->ajoute_contenu($e);
-    }
-    
     // Affichage de la permanence de la semaine
     $perm_semaine = Permanence::cette_semaine();      
     $this->enregistrement_permanence = new Enregistrement_Permanence($perm_semaine);
@@ -73,6 +63,16 @@ class Page_Permanences extends Page_Menu {
       $this->table->menu_action = new Menu_Actions_Permanence($this);      
     }
 
+     if (isset($_SESSION['adm'])) {
+      // Possibilite de creer une nouvelle serie de perms
+      $e = new Element_Code();
+      $code_html = '<div style="text-align: center; margin-bottom: 20px;">';
+      $code_html = $code_html . '<a href="php/scripts/permanences_creation_pour_equipe.php" class="btn btn-primary btn" role="button">Etendre le calendrier des permanences</a>';
+      $code_html = $code_html . '</div>' . PHP_EOL;
+      $e->def_code($code_html);
+      $this->ajoute_contenu($e);
+    }
+   
   }
 
   public function initialiser() {

@@ -63,7 +63,7 @@ require_once 'php/elements_page/specifiques/vue_indisponibilite.php';
       
       if ($modif_permise) {
         $e = new Element_Code();
-        $code_html = '<div>';
+        $code_html = '<div style="text-align: center; margin-bottom: 20px;">';
         $code_html = $code_html . '<a href="indisponibilite.php?act=c&typ=' . $this->code_type_indisponibilite
           . '" class="btn btn-outline-primary btn-lg" role="button">';
         if ($this->code_type_indisponibilite == Enregistrement_Indisponibilite::CODE_TYPE_INDISPO_SUPPORT)

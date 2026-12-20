@@ -187,7 +187,7 @@ final class Enregistrement_Struct_OrgaTest extends TestCase {
     $this->assertTrue($ok);
     
     // une personne deja membre, avec un autre role
-    $rang = $rang + 1;
+    $rang = $rang;
     $code_role = $code_role + 1;
     $fait = Enregistrement_Entite_Organisationnelle::ajouter_personne($this->code_composante,
                                                                       $code_role,

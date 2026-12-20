@@ -68,24 +68,21 @@ function activer_formulaire_nouveau_resp(id_modal, annee, semaine) {
   selecteur.setAttribute("required", "true"); 
   
   let conteneur = document.createElement('div');
-  conteneur.classList.add("container")
   formulaire.appendChild(conteneur);
-  let ligne = document.createElement('div');
-  ligne.classList.add("row");
-  conteneur.appendChild(ligne);
-  let cellule_bnt1 = document.createElement('div');
-  cellule_bnt1.style.textAlign = 'center';
-  ligne.appendChild(cellule_bnt1);
-  
+  conteneur.classList.add("container");
+  conteneur.style.textAlign = 'center';
+  conteneur.style.marginTop = '20px';
+
   let bouton = document.createElement("button");
+  conteneur.appendChild(bouton);
   bouton.type = "submit";
   bouton.classList.add("btn", "btn-success");
   bouton.innerHTML = "Valider changement";
   var params = annee + ", " + semaine + ", '" + id_modal + "', '" + id_select + "'";
-  console.log("params fin_selection_responsable: " + params);
+  //console.log("params fin_selection_responsable: " + params);
   bouton.setAttribute("onclick", "fin_selection_responsable(" + params + ");");
-  cellule_bnt1.appendChild(bouton);
   
+  /*
   let cellule_bnt2 = document.createElement('div');
   //cellule_bnt2.classList.add("col-sm");
   cellule_bnt2.style.textAlign = 'center';
@@ -97,7 +94,7 @@ function activer_formulaire_nouveau_resp(id_modal, annee, semaine) {
   abandon.innerHTML = "Annulation";
   abandon.setAttribute("onclick", "annuler_selection_responsable('" + id_modal + "');");
   cellule_bnt2.appendChild(abandon);
-
+*/
 
   var xmlhttp = new XMLHttpRequest();
   var url = "php/scripts/permanences_equipe_collecter.php";
@@ -232,14 +229,10 @@ function activer_formulaire_permutation_resp(id_modal, code_resp, identite_resp,
   selecteur.setAttribute("required", "true"); 
   
   let conteneur = document.createElement('div');
-  conteneur.classList.add("container")
   formulaire.appendChild(conteneur);
-  let ligne = document.createElement('div');
-  ligne.classList.add("row");
-  conteneur.appendChild(ligne);
-  let cellule_bnt1 = document.createElement('div');
-  cellule_bnt1.style.textAlign = 'center';
-  ligne.appendChild(cellule_bnt1);
+  conteneur.classList.add("container");
+  conteneur.style.textAlign = 'center';
+  conteneur.style.marginTop = '20px';
   
   let bouton = document.createElement("button");
   bouton.type = "submit";
@@ -248,12 +241,13 @@ function activer_formulaire_permutation_resp(id_modal, code_resp, identite_resp,
   var params = annee + ", " + semaine + ", '" + id_modal + "', '" + id_select + "'";
   console.log("params fin_selection_permutation: " + params);
   bouton.setAttribute("onclick", "fin_selection_permutation(" + params + ");");
-  cellule_bnt1.appendChild(bouton);
+  conteneur.appendChild(bouton);
   
+  /*
   let cellule_bnt2 = document.createElement('div');
   cellule_bnt2.style.textAlign = 'center';
   ligne.appendChild(cellule_bnt2);
-  
+  */
 
   var xmlhttp = new XMLHttpRequest();
   var url = "php/scripts/permanences_futures_collecter.php";
@@ -263,7 +257,7 @@ function activer_formulaire_permutation_resp(id_modal, code_resp, identite_resp,
   var ok = false;
   xmlhttp.onreadystatechange = function() {
       if (this.readyState == 4 && this.status == 200) {
-        console.log("retour chargement des permanences...");
+        //console.log("retour chargement des permanences...");
         var dict = JSON.parse(this.responseText);
         for (var entree in dict) {
           valeur = dict[entree];
@@ -293,8 +287,6 @@ function activer_formulaire_permutation_resp(id_modal, code_resp, identite_resp,
                 prenom_resp = perm[champ];
               case "nom_resp":
                 nom_resp = perm[champ]; 
-              default:
-                console.log("champ: " + champ + ", valeur: " + perm[champ]);
             }
           }
           if (annee != "" && semaine != "" && prenom_resp != "" && nom_resp != "") {

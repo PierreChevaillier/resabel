@@ -50,8 +50,10 @@
       if (isset($_SESSION['adm'])) {
         // Possibilite de creer de nouveaux supports
         $e = new Element_Code();
-        $code_html = '<div>';
+        $code_html = '<div style="text-align: center; margin-top: 5px;">';
         $code_html = $code_html . '<a href="support_activite.php?a=c&typ=bat" class="btn btn-outline-primary btn-lg" role="button">Ajout d\'un nouveau bateau</a>';
+        $code_html = $code_html . '</div>' . PHP_EOL;
+        $code_html = $code_html .'<div style="text-align: center; margin-top: 5px; margin-bottom: 5px;">';
         $code_html = $code_html . '<a href="support_activite.php?a=c&typ=erg" class="btn btn-outline-primary btn-lg" role="button">Ajout d\'un nouvel équipement de salle</a>';
         $code_html = $code_html . '</div>' . PHP_EOL;
         $e->def_code($code_html);

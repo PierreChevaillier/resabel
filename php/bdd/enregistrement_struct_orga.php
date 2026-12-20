@@ -81,7 +81,6 @@ class Enregistrement_Entite_Organisationnelle {
       $requete = "SELECT RC.code_composante, R.nom_masculin, R.nom_feminin, RC.code_role, RC.rang, RM.code_membre, M.genre, M.prenom, M.nom, M.telephone, M.courriel FROM `rsbl_roles_composantes` AS RC INNER JOIN rsbl_roles_membres AS RM on (RC.code_composante = RM.code_composante AND RC.code_role = RM.code_role) INNER JOIN rsbl_membres AS M ON RM.code_membre = M.code INNER JOIN rsbl_roles AS R ON R.code = RC.code_role ORDER BY RC.code_composante, RC.rang, RM.rang, M.prenom, M.nom";
       $resultat = $bdd->query($requete);
       while ($donnee = $resultat->fetch(PDO::FETCH_OBJ)) {
-        $role_membre = new Role_Membre();
         
         // Informations sur la personne qui a ce role dans la composante
         $membre = new Membre($donnee->code_membre);
@@ -90,21 +89,18 @@ class Enregistrement_Entite_Organisationnelle {
         $membre->def_nom($donnee->nom);
         $membre->def_telephone($donnee->telephone);
         $membre->def_courriel($donnee->courriel);
-        $role_membre->membre = $membre;
         
-        // La composante dans laquelle la personne a un role
-        $rc =  new Role_Composante();
-        $rc->composante = new Composante($donnee->code_composante);
+        $composante = new Composante($donnee->code_composante);
+
         $role = new Role($donnee->code_role);
         $role->nom_feminin = $donnee->nom_feminin;
         $role->nom_masculin = $donnee->nom_masculin;
         
-        $rc->role = $role;
-        
+        $rc =  new Role_Composante($role, $composante);
         $rc->rang_role = $donnee->rang;
         
-        $role_membre->role_composante = $rc;
-      
+        $role_membre = new Role_Membre($membre, $rc);
+        
         $entite_orga[] = $role_membre;
       }
       $status = true;
@@ -139,9 +135,9 @@ class Enregistrement_Entite_Organisationnelle {
     try {
       $bdd = Base_Donnees::acces();
       $source = Base_Donnees::$prefix_table . "roles_membres";
-      $code_sql = "SELECT COUNT(*) as n FROM " . $source
+      $code_sql = "SELECT COUNT(DISTINCT code_membre) as n FROM " . $source
         . " WHERE code_composante = " . $code_composante;
-      echo $code_sql . PHP_EOL;
+      //echo $code_sql . PHP_EOL;
       $resultat = $bdd->query($code_sql);
       $donnee = $resultat->fetch(PDO::FETCH_OBJ);
       $nombre = $donnee->n;

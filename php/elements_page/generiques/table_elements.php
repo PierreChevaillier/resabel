@@ -83,6 +83,7 @@ abstract class Table_elements extends Element {
 
 }
 
+// ----------------------------------------------------------------------------
 abstract class Menu_Actions_Element extends Element {
   
   public bool $est_premier = false;
