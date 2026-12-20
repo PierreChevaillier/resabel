@@ -41,6 +41,38 @@ require_once 'php/metier/struct_orga.php';
 require_once 'php/metier/membre.php';
 
 // ============================================================================
+class Enregistrement_Role_Composante {
+  
+  static function source(): string {
+    return Base_Donnees::$prefix_table . 'roles_composantes';
+  }
+  
+  static function collecter(int $code_composante, array & $roles): bool {
+    $status = false;
+    try {
+      $bdd = Base_Donnees::acces();
+      $source = self::source() . " AS RC INNER JOIN " 
+        . Base_Donnees::$prefix_table . "roles AS R ON RC.code_role = R.code";
+      $requete = "SELECT * FROM " . $source 
+        . " WHERE RC.code_composante = :code_composante ORDER BY RC.rang";
+      $resultat = $bdd->prepare($requete);
+      $resultat->bindValue(':code_composante', $code_composante, PDO::PARAM_INT);
+      $resultat->execute();
+      while ($donnee = $resultat->fetch(PDO::FETCH_OBJ)) {
+        $role= new Role($donnee->code_role);
+        $role->nom_masculin = $donnee->nom_masculin;
+        $role->nom_feminin = $donnee->nom_feminin;
+        $roles[$role->code] = $role;
+      }
+      $status = true;
+    } catch (PDOException $e) {
+      Base_Donnees::sortir_sur_exception(self::source(), $e);
+    }
+    return $status;
+  }
+
+}
+// ============================================================================
 class Enregistrement_Composante {
   
   static function source(): string {
@@ -64,6 +96,30 @@ class Enregistrement_Composante {
         $composantes[$composante->code()] = $composante;
       }
       $status = true;
+    } catch (PDOException $e) {
+      Base_Donnees::sortir_sur_exception(self::source(), $e);
+    }
+    return $status;
+  }
+
+  static function lire(int $code_composante, ?Composante & $composante): bool {
+    $status = false;
+    try {
+      $bdd = Base_Donnees::acces();
+      $requete = "SELECT * FROM " . self::source() 
+        . " WHERE code = :code_composante LIMIT 1";
+      $resultat = $bdd->prepare($requete);
+      $resultat->bindValue(':code_composante', $code_composante, PDO::PARAM_INT);
+      $resultat->execute();
+      if ($donnee = $resultat->fetch(PDO::FETCH_OBJ)) {
+        //$composante = new Composante($donnee->code);
+        $composante->def_genre($donnee->genre);
+        $composante->def_nom_court($donnee->nom_court);
+        $composante->def_nom($donnee->nom);
+        $composante->def_courriel_contact($donnee->courriel_contact);
+        $composante->def_liste_diffusion($donnee->liste_diffusion);
+        $status = true;
+      }
     } catch (PDOException $e) {
       Base_Donnees::sortir_sur_exception(self::source(), $e);
     }
@@ -282,6 +338,25 @@ class Enregistrement_Entite_Organisationnelle {
     return $fait;
   }
   
+  static function collecter_codes_roles_affectes(int $code_composante,
+                                                 array & $roles_affectes): bool {
+    $fait = false;
+    try {
+      $bdd = Base_Donnees::acces();
+      $source = Base_Donnees::$prefix_table . "roles_membres";
+      $requete = "SELECT DISTINCT code_role FROM " . $source
+        . " WHERE code_composante = " . $code_composante
+        . " ORDER BY code_role";
+      $resultat = $bdd->query($requete);
+      while ($donnee = $resultat->fetch(PDO::FETCH_OBJ)) {
+        $roles_affectes[] = $donnee->code_role;
+      }
+      $fait = true;
+    } catch (PDOException $e) {
+      Base_Donnees::sortir_sur_exception($source, $e);
+    }
+    return $fait;
+  }
 }
 // ============================================================================
 ?>

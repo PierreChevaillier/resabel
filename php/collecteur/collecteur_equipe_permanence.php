@@ -42,7 +42,7 @@ class Collecteur_Equipe_Permanence {
   /*
    * code de la structure organisationnelle dans la base de donnees
    */
-  private static int $code_equipe_permanence = 11;
+  public static int $code_equipe_permanence = 11;
   private static int $code_role_responsable = 13;
   
   public static function collecte_codes_membres_equipe(array & $codes_membre): bool {

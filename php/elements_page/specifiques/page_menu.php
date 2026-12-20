@@ -30,7 +30,7 @@
     
     protected function inclure_meta_donnees_open_graph() {
     }
-    
+                            
     public function definir_elements() {
       $element = new Menu_Application($this);
       $this->ajoute_element_haut($element);
