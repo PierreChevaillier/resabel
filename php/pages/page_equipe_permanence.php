@@ -39,20 +39,19 @@ require_once 'php/elements_page/generiques/entete_contenu_page.php';
 require_once 'php/elements_page/generiques/entete_section.php';
 require_once 'php/elements_page/specifiques/page_menu.php';
 
+require_once 'php/metier/struct_orga.php';
 require_once 'php/collecteur/collecteur_equipe_permanence.php';
 require_once 'php/bdd/enregistrement_struct_orga.php';
-//require_once 'php/elements_page/specifiques/vue_permanence.php';
-//require_once 'php/elements_page/specifiques/table_permanences.php';
+require_once 'php/elements_page/specifiques/table_struct_orga.php';
 
 // ----------------------------------------------------------------------------
 class Page_Equipe_Permanence extends Page_Menu {
   
   private ?Composante $composante = null;
-  private $roles_possibles = array();
-  private $roles_affectes = array();
+  private array $roles_possibles = array();
+  private array $roles_affectes = array();
  
-  //private ?Table_Elements $table = null;
-  //private ?Enregistrement_Permanence $enregistrement_permanence = null;
+  private array $tables = array();
   
   public function __construct(string $nom_site, 
                               string $nom_page, 
@@ -72,7 +71,9 @@ class Page_Equipe_Permanence extends Page_Menu {
     parent::definir_elements();
     
     $element = new Entete_Contenu_Page();
-    $element->def_titre($this->composante->nom());
+    $code_html = '<span class="d-none d-md-inline">' . $this->composante->nom() . '</span>' 
+      . '<span class="d-inline d-md-none">' . $this->composante->nom_court() . '</span>';
+    $element->def_titre($code_html);
     $this->ajoute_element_haut($element);
 
     /*
@@ -92,12 +93,10 @@ class Page_Equipe_Permanence extends Page_Menu {
       if ($role->nom_masculin != $role->nom_feminin)
         $titre_section_role =  $titre_section_role . "/" . $role->nom_masculin;
       $element->def_titre($titre_section_role);
+      $table = new Table_Membres_Role($this, $this->composante, $role);
+      $this->ajoute_contenu($table);
     }
-    
-    /*
-    $this->table = new Table_Roles_Membres($this);
-    $this->ajoute_contenu($this->table);
-    */   
+      
   }
 
   public function initialiser() {
